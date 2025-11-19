@@ -1,9 +1,11 @@
 import customtkinter as ctk
 import darkdetect
+from gif_animation import GIFAnimation
+from PIL import Image
 
 from settings import *
 from buttons import *
-from PIL import Image
+from gif_animation import GIFAnimation
 
 try: from ctypes import windll, byref, sizeof, c_int
 except:
@@ -105,6 +107,23 @@ class Calculator(ctk.CTk):
                 color = 'light_gray'
             )
 
+        # toggle light/dark mode buttons
+        toggle = ctk.CTkImage(
+            dark_image = Image.open(GIF['Vivi']['image_path']),
+            light_image = Image.open(GIF['Rotta']['image_path']),  
+            size = (100, 100)      
+        )
+
+        self.gif_animation = GIFAnimation(
+            parent = self,
+            row = GIF['Vivi']['row'],
+            column = GIF['Vivi']['col'],
+            gif_path = GIF['Vivi']['image_path'],
+            func = self.toggle_theme,
+            size = (100, 100),
+            color = 'dark_gray'
+        )
+
     def number_press(self, value):
         self.display_nums.append(str(value))
         full_number = ''.join(self.display_nums)
@@ -171,6 +190,18 @@ class Calculator(ctk.CTk):
 
             self.result_string.set(''.join(self.display_nums))
 
+    def toggle_theme(self):
+        mode = ctk.get_appearance_mode().lower()
+
+        if mode == 'dark':
+            ctk.set_appearance_mode("light")
+            self.change_title_bar_color(False)
+            self.gif_animation.set_gif(GIF['Rotta']['image_path'], size = (100, 100))
+        else:
+            ctk.set_appearance_mode("dark")
+            self.change_title_bar_color(True)
+            self.gif_animation.set_gif(GIF['Vivi']['image_path'], size = (100, 100))
+            
     def change_title_bar_color(self, is_dark):
         try:
             HWND = windll.user32.GetParent(self.winfo_id()) 

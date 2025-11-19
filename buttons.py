@@ -1,5 +1,8 @@
 from tkinter import ttk
 from customtkinter import CTkButton
+from gif_animation import GIFAnimation
+
+
 from settings import *
 
 class Button(CTkButton):
@@ -15,7 +18,7 @@ class Button(CTkButton):
             text_color = COLORS[color]['text'],
         )
         
-        self.grid(row = row, column = column, sticky = 'nsew', padx= STYLING['gap'], pady= STYLING['gap'])
+        self.grid(row = row, column = column, sticky = 'nsew', padx = STYLING['gap'], pady = STYLING['gap'])
 
 class MathButton(Button):
     def __init__(self, parent, text, operator, func, row, column, font, color = 'orange'):
@@ -47,6 +50,21 @@ class ImageButton(CTkButton):
             master = parent, 
             command = func,
             text = text,
+            image = image,
+            corner_radius = STYLING['corner_radius'],
+            fg_color = COLORS[color]['fg'],
+            hover_color = COLORS[color]['hover'],
+            text_color = COLORS[color]['text'],
+        )
+        
+        self.grid(row = row, column = column, sticky = 'nsew', padx= STYLING['gap'], pady= STYLING['gap'])
+
+class ToggleButton(CTkButton):
+    def __init__(self, parent, row, column, image, func, text = '', color = 'dark_gray'):
+        super().__init__(
+            master = parent, 
+            command = func,
+            text = '',
             image = image,
             corner_radius = STYLING['corner_radius'],
             fg_color = COLORS[color]['fg'],

@@ -2,7 +2,8 @@ import customtkinter as ctk
 import darkdetect
 
 from settings import *
-from buttons import Button
+from buttons import *
+from PIL import Image
 
 try: from ctypes import windll, byref, sizeof, c_int
 except:
@@ -32,9 +33,8 @@ class Calculator(ctk.CTk):
 
         # widget
         self.create_widgets()
-
-    
-
+        self.display_nums = []
+        self.full_operation = []
 
         self.mainloop()
 
@@ -65,14 +65,138 @@ class Calculator(ctk.CTk):
             font = main_font,
         )
 
+        # invert button
+        invert_image = ctk.CTkImage(
+            light_image = Image.open(OPERATORS['invert']['image path']['dark']),
+            dark_image = Image.open(OPERATORS['invert']['image path']['light']),
+            size = (60, 60)
+        )
+
+        ImageButton(
+            parent = self,
+            func = self.invert,
+            row = OPERATORS['invert']['row'],
+            column = OPERATORS['invert']['col'],
+            image = invert_image,
+            color = 'dark_gray'
+        )
+
+        # math buttons
+        for operator, data in MATH_POSITIONS.items():
+            MathButton(
+                parent = self,
+                text = data['character'],
+                operator = operator,
+                func = self.math_press,
+                row = data['row'],
+                column = data['col'],
+                font = main_font,
+            )
+
+        # number buttons
+        for num, data in NUM_POSITIONS.items():
+            NumButton(
+                parent = self,
+                text = num,
+                func = self.number_press,
+                row = data['row'],
+                column = data['col'],
+                font = main_font,
+                color = 'light_gray'
+            )
+
+        # toggle light/dark mode buttons
+        toggle = ctk.CTkImage(
+            light_image = Image.open(GIF['Vivi']['image_path']),
+            dark_image = Image.open(GIF['Rotta']['image_path']),  
+            size = (60, 60)      
+        )
+
+        ToggleButton(
+            parent = self,
+            func = self.toggle_theme,
+            row = GIF['Vivi']['row'],
+            column = GIF['Vivi']['col'],
+            image = toggle,
+            color = 'transparent'
+        )
+
+    def number_press(self, value):
+        self.display_nums.append(str(value))
+        full_number = ''.join(self.display_nums)
+        self.result_string.set(full_number)
+
+    def math_press(self, value):
+        current_number = ''.join(self.display_nums)
+
+        if current_number:
+            self.full_operation.append(current_number)
+
+            if value != '=':
+                # update data
+                self.full_operation.append(value)
+                self.display_nums.clear()
+                # update output
+                self.result_string.set('')
+                self.formula_string.set(' '.join(self.full_operation))
+
+            else:
+                formula = ' '.join(self.full_operation)
+                result = eval(formula)
+
+                # format result
+                if isinstance(result, float):
+                    if result.is_integer():
+                        result = int(result)
+                    else:
+                        result = round(result, 6)
+
+                # update data
+                self.full_operation.clear()
+                self.display_nums = [str(result)]
+                # update output
+                self.result_string.set(result)
+                self.formula_string.set(formula)
 
     def clear(self):
-        print ('clear')
+        # clear the output
+        self.result_string.set('0')
+        self.formula_string.set('')
+
+        # clear the data
+        self.display_nums.clear()
+        self.full_operation.clear()
     
     def percent(self):
-        print ('percent')
+        if self.display_nums:
 
+            current_number = float (''.join(self.display_nums))
+            percent_number = current_number / 100
 
+            self.display_nums = list(str(percent_number))
+            self.result_string.set(''.join(self.display_nums))
+
+    def invert(self):
+        current_number = ''.join(self.display_nums)
+
+        if current_number:
+            if float(current_number) > 0:
+                self.display_nums.insert(0, '-')
+            else:
+                del self.display_nums[0]
+
+            self.result_string.set(''.join(self.display_nums))
+
+    def toggle_theme(self):
+        mode = ctk.get_appearance_mode()
+
+        if mode == 'dark':
+            ctk.set_appearance_mode("light")
+            self.change_title_bar_color(False)
+        else:
+            ctk.set_appearance_mode("dark")
+            self.change_title_bar_color(True)
+            
     def change_title_bar_color(self, is_dark):
         try:
             HWND = windll.user32.GetParent(self.winfo_id()) 

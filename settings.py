@@ -56,3 +56,9 @@ TITLE_BAR_HEX_COLOR = {
 
 BLACK = '#000000'
 WHITE = '#EEEEEE'
+
+
+GIF = {
+    'Rotta': {'col': 0, 'row': 6, 'image_path': 'images/rotta.gif'},
+    'Vivi':  {'col': 0, 'row': 6, 'image_path': 'images/vivi.gif'},
+}
